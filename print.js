@@ -7,7 +7,8 @@
         totalItems: { show: true, name: "مجموع العناصر" },
         elements: { show: true, name: "عدد العناصر" },
         stickers: { show: true, name: "عدد الملصقات" },
-        footer: { show: true }
+        footer: { show: true },
+        autoCloseAfterPrint: true
     };
 
     function getSettings() {
@@ -16,7 +17,8 @@
             totalItems: { ...DEFAULT_SETTINGS.totalItems, ...(saved.totalItems || {}) },
             elements: { ...DEFAULT_SETTINGS.elements, ...(saved.elements || {}) },
             stickers: { ...DEFAULT_SETTINGS.stickers, ...(saved.stickers || {}) },
-            footer: { ...DEFAULT_SETTINGS.footer, ...(saved.footer || {}) }
+            footer: { ...DEFAULT_SETTINGS.footer, ...(saved.footer || {}) },
+            autoCloseAfterPrint: saved.autoCloseAfterPrint ?? DEFAULT_SETTINGS.autoCloseAfterPrint
         };
     }
 
@@ -81,9 +83,14 @@
                                 </label>
                                 <input type="text" id="sett-stick-name" style="padding:6px 10px; border:1px solid #ccc; border-radius:4px; width:160px; font-size:13px;" placeholder="الاسم...">
                             </div>
-                            <div style="border-top:1px dashed #ddd; padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
+                            <div style="border-top:1px dashed #ddd; padding-top:14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                                 <label style="display:flex; align-items:center; cursor:pointer; margin:0; font-size:14px; color:#333; font-weight:bold;">
                                     <input type="checkbox" id="sett-footer-show" style="margin-left:8px; width:16px; height:16px;"> إظهار الفوتر (الختومات، الباركود، ومعلومات الشركة)
+                                </label>
+                            </div>
+                            <div style="border-top:1px dashed #ddd; padding-top:14px; display:flex; justify-content:space-between; align-items:center;">
+                                <label style="display:flex; align-items:center; cursor:pointer; margin:0; font-size:14px; color:#333; font-weight:bold;">
+                                    <input type="checkbox" id="sett-auto-close" style="margin-left:8px; width:16px; height:16px;"> إغلاق صفحة الطباعة تلقائياً بعد أمر الطباعة
                                 </label>
                             </div>
                         </div>
@@ -115,7 +122,8 @@
                     },
                     footer: {
                         show: $('#sett-footer-show').is(':checked')
-                    }
+                    },
+                    autoCloseAfterPrint: $('#sett-auto-close').is(':checked')
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(newSettings));
                 $('#custom-print-modal').hide();
@@ -131,6 +139,7 @@
         $('#sett-stick-show').prop('checked', currentConfig.stickers.show);
         $('#sett-stick-name').val(currentConfig.stickers.name);
         $('#sett-footer-show').prop('checked', currentConfig.footer.show);
+        $('#sett-auto-close').prop('checked', currentConfig.autoCloseAfterPrint);
         $('#custom-print-modal').css('display', 'flex');
     });
 
@@ -434,7 +443,7 @@
                             window.onload = () => {
                                 setTimeout(() => {
                                     window.print();
-                                    window.close();
+                                    ${config.autoCloseAfterPrint ? 'window.close();' : ''}
                                 }, 300);
                             };
                         <\/script>

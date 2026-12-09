@@ -340,6 +340,18 @@
                 });
             }
 
+            /* === DOORS MODE CURRENCY === */
+            // Replace dollar currency symbols with Iraqi dinar notation in the doors invoice only.
+            if (isDoorsMode) {
+                const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+                let textNode;
+                while ((textNode = walker.nextNode())) {
+                    if (textNode.nodeValue.includes('$')) {
+                        textNode.nodeValue = textNode.nodeValue.replace(/\$/g, 'د.ع');
+                    }
+                }
+            }
+
             /* === HIDE FOOTER IF DISABLED IN SETTINGS === */
             if (!config.footer.show) {
                 const footerKeywords = ['شركة روت', 'روت للبرمجة', 'باركود', 'barcode', 'ختم', 'ختومات'];
@@ -425,7 +437,7 @@
                                     window.close();
                                 }, 300);
                             };
-                        </script>
+                        <\/script>
                     </body>
                 </html>
             `);

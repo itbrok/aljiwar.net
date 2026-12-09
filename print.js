@@ -350,124 +350,24 @@
             }
 
             /* === CURRENCY FOR ALL PRINT MODES === */
-            // Replace dollar currency symbols with Iraqi dinar notation in all invoice types.
+            // Replace dollar symbols with Iraqi dinar notation in all invoice types.
             {
                 const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
                 let textNode;
                 while ((textNode = walker.nextNode())) {
-                    if (textNode.nodeValue.includes('
-
-            /* === REMOVE LAST TWO MAIN HTML DIVS WHEN FOOTER IS DISABLED === */
-            if (!config.footer.show) {
-                // The footer content is rendered in the final two DIV elements of the receipt HTML.
-                // Remove those exact final DIV elements rather than hiding selected footer keywords.
-                const divs = Array.from(doc.body.querySelectorAll('div'));
-                divs.slice(-2).reverse().forEach(el => el.remove());
-            }
-
-            /* === FIX HEADER COLORS === */
-            const headers = doc.querySelectorAll('thead th');
-            let headerClass = ''; let headerBg = ''; let headerColor = '';
-
-            headers.forEach(th => {
-                if (th.textContent.trim() === '#') {
-                    headerClass = th.className;
-                    headerBg = th.style.backgroundColor;
-                    headerColor = th.style.color;
-                }
-            });
-
-            headers.forEach(th => {
-                if (headerClass) th.className = headerClass;
-                if (headerBg) th.style.setProperty('background-color', headerBg, 'important');
-                if (headerColor) th.style.setProperty('color', headerColor, 'important');
-
-                if (!headerClass && !headerBg) {
-                    th.style.setProperty('background-color', '#3c8dbc', 'important');
-                    th.style.setProperty('color', '#ffffff', 'important');
-                }
-            });
-
-            /* === OPEN PRINT WINDOW === */
-            const printWindow = window.open('', '_blank');
-            const pageTitle = isPackingMode
-                ? 'طباعة تعبئة'
-                : (isDoorsMode ? 'فاتورة الأبواب' : 'طباعة خارجية');
-
-            printWindow.document.write(`
-                <html>
-                    <head>
-                        <title>${pageTitle}</title>
-                        <link rel="stylesheet" href="https://akn.roiq.dev/css/vendor.css?v=478">
-                        <link rel="stylesheet" href="https://akn.roiq.dev/css/rtl.css?v=478">
-                        <link rel="stylesheet" href="https://akn.roiq.dev/css/app.id.css?v=478">
-                        <style>
-                            @media print {
-                                * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                            }
-                        </style>
-                    </head>
-                    <body>
-                        ${doc.body.innerHTML}
-                        <script>
-                            window.onload = () => {
-                                setTimeout(() => {
-                                    window.print();
-                                    ${config.autoCloseAfterPrint ? 'window.close();' : ''}
-                                }, 300);
-                            };
-                        <\/script>
-                    </body>
-                </html>
-            `);
-
-            printWindow.document.close();
-            printWindow.focus();
-
-        } catch (err) {
-            console.error(err);
-            alert('فشل في الطباعة - يرجى التحقق من الاتصال');
-        }
-    });
-})();
-)) {
+                    if (textNode.nodeValue.includes('$')) {
                         textNode.nodeValue = textNode.nodeValue.replace(/\$/g, 'د.ع');
                     }
                 }
             }
 
-            /* === HIDE FOOTER IF DISABLED IN SETTINGS === */
+            /* === FOOTER VISIBILITY === */
+            // When disabled, remove the final two top-level DIV blocks from the receipt HTML.
             if (!config.footer.show) {
-                const footerKeywords = ['شركة روت', 'روت للبرمجة', 'باركود', 'barcode', 'ختم', 'ختومات'];
-
-                // 1) Remove standard footer tags / barcode / stamp elements
-                doc.querySelectorAll('footer, .footer, #footer, [class*="footer"], [id*="footer"], [class*="barcode"], [id*="barcode"], [class*="stamp"], [id*="stamp"], svg, canvas').forEach(el => {
-                    if (!el.closest('table')) {
-                        el.remove();
-                    }
-                });
-
-                // 2) Remove blocks outside main invoice table containing footer/company/stamp/barcode text
-                const candidates = Array.from(doc.querySelectorAll('div, p, section, table, span, img')).filter(el => {
-                    if (el.closest('#custom-print-modal')) return false;
-                    // Keep main items/totals table unless it's a small footer box
-                    const txt = (el.textContent || '').trim();
-                    const hasKeyword = footerKeywords.some(k => txt.toLowerCase().includes(k.toLowerCase()));
-                    const isImgOrSvg = el.tagName === 'IMG' || el.tagName === 'SVG' || el.tagName === 'CANVAS';
-                    if (!hasKeyword && !isImgOrSvg) return false;
-
-                    // Avoid removing huge containers that wrap the whole receipt
-                    const childTables = el.querySelectorAll('table').length;
-                    const childRows = el.querySelectorAll('tbody tr').length;
-                    if (childRows > 0 || childTables > 1) return false;
-
-                    return true;
-                });
-
-                // Remove innermost matching blocks first so parent wrappers stay clean
-                candidates.reverse().forEach(el => {
-                    if (el.parentNode) el.remove();
-                });
+                const mainDivs = Array.from(doc.body.children).filter(
+                    element => element.tagName === 'DIV'
+                );
+                mainDivs.slice(-2).forEach(element => element.remove());
             }
 
             /* === FIX HEADER COLORS === */

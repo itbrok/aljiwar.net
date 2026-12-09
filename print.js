@@ -349,13 +349,88 @@
                 });
             }
 
-            /* === DOORS MODE CURRENCY === */
-            // Replace dollar currency symbols with Iraqi dinar notation in the doors invoice only.
-            if (isDoorsMode) {
+            /* === CURRENCY FOR ALL PRINT MODES === */
+            // Replace dollar currency symbols with Iraqi dinar notation in all invoice types.
+            {
                 const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
                 let textNode;
                 while ((textNode = walker.nextNode())) {
-                    if (textNode.nodeValue.includes('$')) {
+                    if (textNode.nodeValue.includes('
+
+            /* === REMOVE LAST TWO MAIN HTML DIVS WHEN FOOTER IS DISABLED === */
+            if (!config.footer.show) {
+                // The footer content is rendered in the final two DIV elements of the receipt HTML.
+                // Remove those exact final DIV elements rather than hiding selected footer keywords.
+                const divs = Array.from(doc.body.querySelectorAll('div'));
+                divs.slice(-2).reverse().forEach(el => el.remove());
+            }
+
+            /* === FIX HEADER COLORS === */
+            const headers = doc.querySelectorAll('thead th');
+            let headerClass = ''; let headerBg = ''; let headerColor = '';
+
+            headers.forEach(th => {
+                if (th.textContent.trim() === '#') {
+                    headerClass = th.className;
+                    headerBg = th.style.backgroundColor;
+                    headerColor = th.style.color;
+                }
+            });
+
+            headers.forEach(th => {
+                if (headerClass) th.className = headerClass;
+                if (headerBg) th.style.setProperty('background-color', headerBg, 'important');
+                if (headerColor) th.style.setProperty('color', headerColor, 'important');
+
+                if (!headerClass && !headerBg) {
+                    th.style.setProperty('background-color', '#3c8dbc', 'important');
+                    th.style.setProperty('color', '#ffffff', 'important');
+                }
+            });
+
+            /* === OPEN PRINT WINDOW === */
+            const printWindow = window.open('', '_blank');
+            const pageTitle = isPackingMode
+                ? 'طباعة تعبئة'
+                : (isDoorsMode ? 'فاتورة الأبواب' : 'طباعة خارجية');
+
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>${pageTitle}</title>
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/vendor.css?v=478">
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/rtl.css?v=478">
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/app.id.css?v=478">
+                        <style>
+                            @media print {
+                                * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${doc.body.innerHTML}
+                        <script>
+                            window.onload = () => {
+                                setTimeout(() => {
+                                    window.print();
+                                    ${config.autoCloseAfterPrint ? 'window.close();' : ''}
+                                }, 300);
+                            };
+                        <\/script>
+                    </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+            printWindow.focus();
+
+        } catch (err) {
+            console.error(err);
+            alert('فشل في الطباعة - يرجى التحقق من الاتصال');
+        }
+    });
+})();
+)) {
                         textNode.nodeValue = textNode.nodeValue.replace(/\$/g, 'د.ع');
                     }
                 }

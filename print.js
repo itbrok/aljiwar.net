@@ -349,14 +349,186 @@
                 });
             }
 
-            /* === CURRENCY FOR ALL PRINT MODES === */
-            // Replace dollar symbols with Iraqi dinar notation in all invoice types.
+            /* === CURRENCY FORMATTING BY PRINT MODE === */
+            {
+                const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+                let textNode;
+                const currencyLabel = isPackingMode ? 'د.ع' : (isDoorsMode ? 'د.ع' : '
+            /* === NUMBER FORMATTING FOR ALL PRINT MODES === */
+            // Remove only a trailing .00; keep meaningful decimals such as .50 unchanged.
             {
                 const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
                 let textNode;
                 while ((textNode = walker.nextNode())) {
-                    if (textNode.nodeValue.includes('$')) {
-                        textNode.nodeValue = textNode.nodeValue.replace(/\$/g, 'د.ع');
+                    textNode.nodeValue = textNode.nodeValue.replace(/(\d[\d,]*)\.00\b/g, '$1');
+                }
+            }
+
+            /* === FOOTER VISIBILITY === */
+            // When disabled, remove the final two top-level DIV blocks from the receipt HTML.
+            if (!config.footer.show) {
+                const mainDivs = Array.from(doc.body.children).filter(
+                    element => element.tagName === 'DIV'
+                );
+                mainDivs.slice(-2).forEach(element => element.remove());
+            }
+
+            /* === FIX HEADER COLORS === */
+            const headers = doc.querySelectorAll('thead th');
+            let headerClass = ''; let headerBg = ''; let headerColor = '';
+
+            headers.forEach(th => {
+                if (th.textContent.trim() === '#') {
+                    headerClass = th.className;
+                    headerBg = th.style.backgroundColor;
+                    headerColor = th.style.color;
+                }
+            });
+
+            headers.forEach(th => {
+                if (headerClass) th.className = headerClass;
+                if (headerBg) th.style.setProperty('background-color', headerBg, 'important');
+                if (headerColor) th.style.setProperty('color', headerColor, 'important');
+
+                if (!headerClass && !headerBg) {
+                    th.style.setProperty('background-color', '#3c8dbc', 'important');
+                    th.style.setProperty('color', '#ffffff', 'important');
+                }
+            });
+
+            /* === OPEN PRINT WINDOW === */
+            const printWindow = window.open('', '_blank');
+            const pageTitle = isPackingMode
+                ? 'طباعة تعبئة'
+                : (isDoorsMode ? 'فاتورة الأبواب' : 'طباعة خارجية');
+
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>${pageTitle}</title>
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/vendor.css?v=478">
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/rtl.css?v=478">
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/app.id.css?v=478">
+                        <style>
+                            @media print {
+                                * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${doc.body.innerHTML}
+                        <script>
+                            window.onload = () => {
+                                setTimeout(() => {
+                                    window.print();
+                                    ${config.autoCloseAfterPrint ? 'window.close();' : ''}
+                                }, 300);
+                            };
+                        <\/script>
+                    </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+            printWindow.focus();
+
+        } catch (err) {
+            console.error(err);
+            alert('فشل في الطباعة - يرجى التحقق من الاتصال');
+        }
+    });
+})();
+);
+                while ((textNode = walker.nextNode())) {
+                    if (textNode.nodeValue.includes('
+            /* === NUMBER FORMATTING FOR ALL PRINT MODES === */
+            // Remove only a trailing .00; keep meaningful decimals such as .50 unchanged.
+            {
+                const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+                let textNode;
+                while ((textNode = walker.nextNode())) {
+                    textNode.nodeValue = textNode.nodeValue.replace(/(\d[\d,]*)\.00\b/g, '$1');
+                }
+            }
+
+            /* === FOOTER VISIBILITY === */
+            // When disabled, remove the final two top-level DIV blocks from the receipt HTML.
+            if (!config.footer.show) {
+                const mainDivs = Array.from(doc.body.children).filter(
+                    element => element.tagName === 'DIV'
+                );
+                mainDivs.slice(-2).forEach(element => element.remove());
+            }
+
+            /* === FIX HEADER COLORS === */
+            const headers = doc.querySelectorAll('thead th');
+            let headerClass = ''; let headerBg = ''; let headerColor = '';
+
+            headers.forEach(th => {
+                if (th.textContent.trim() === '#') {
+                    headerClass = th.className;
+                    headerBg = th.style.backgroundColor;
+                    headerColor = th.style.color;
+                }
+            });
+
+            headers.forEach(th => {
+                if (headerClass) th.className = headerClass;
+                if (headerBg) th.style.setProperty('background-color', headerBg, 'important');
+                if (headerColor) th.style.setProperty('color', headerColor, 'important');
+
+                if (!headerClass && !headerBg) {
+                    th.style.setProperty('background-color', '#3c8dbc', 'important');
+                    th.style.setProperty('color', '#ffffff', 'important');
+                }
+            });
+
+            /* === OPEN PRINT WINDOW === */
+            const printWindow = window.open('', '_blank');
+            const pageTitle = isPackingMode
+                ? 'طباعة تعبئة'
+                : (isDoorsMode ? 'فاتورة الأبواب' : 'طباعة خارجية');
+
+            printWindow.document.write(`
+                <html>
+                    <head>
+                        <title>${pageTitle}</title>
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/vendor.css?v=478">
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/rtl.css?v=478">
+                        <link rel="stylesheet" href="https://akn.roiq.dev/css/app.id.css?v=478">
+                        <style>
+                            @media print {
+                                * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        ${doc.body.innerHTML}
+                        <script>
+                            window.onload = () => {
+                                setTimeout(() => {
+                                    window.print();
+                                    ${config.autoCloseAfterPrint ? 'window.close();' : ''}
+                                }, 300);
+                            };
+                        <\/script>
+                    </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+            printWindow.focus();
+
+        } catch (err) {
+            console.error(err);
+            alert('فشل في الطباعة - يرجى التحقق من الاتصال');
+        }
+    });
+})();
+) || textNode.nodeValue.includes('د.ع')) {
+                        textNode.nodeValue = textNode.nodeValue
+                            .replace(/\$/g, currencyLabel)
+                            .replace(/د\.ع/g, currencyLabel);
                     }
                 }
             }

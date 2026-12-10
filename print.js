@@ -361,6 +361,16 @@
                 }
             }
 
+            /* === NUMBER FORMATTING FOR ALL PRINT MODES === */
+            // Remove only a trailing .00; keep meaningful decimals such as .50 unchanged.
+            {
+                const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+                let textNode;
+                while ((textNode = walker.nextNode())) {
+                    textNode.nodeValue = textNode.nodeValue.replace(/(\d[\d,]*)\.00\b/g, '$1');
+                }
+            }
+
             /* === FOOTER VISIBILITY === */
             // When disabled, remove the final two top-level DIV blocks from the receipt HTML.
             if (!config.footer.show) {

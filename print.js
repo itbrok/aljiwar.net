@@ -260,7 +260,7 @@
                 const text = cell.textContent.trim();
 
                 if (isDoorsMode && i === priceIndex) {
-                    cell.textContent = 'سعر المتر';
+                    cell.textContent = 'السعر';
                     return;
                 }
 

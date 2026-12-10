@@ -160,6 +160,13 @@
         const sellId = match[1];
         const config = getSettings();
 
+        // Open synchronously during the click to avoid browser popup blocking.
+        const printWindow = window.open('', '_blank');
+        if (!printWindow) {
+            alert('المتصفح منع فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مجدداً.');
+            return;
+        }
+
         try {
             const res = await fetch(`/sells/${sellId}/print`, {
                 method: "GET",
@@ -406,8 +413,7 @@
                 }
             });
 
-            /* === OPEN PRINT WINDOW === */
-            const printWindow = window.open('', '_blank');
+            /* === WRITE INTO THE PRINT WINDOW OPENED ON CLICK === */
             const pageTitle = isPackingMode
                 ? 'طباعة تعبئة'
                 : (isDoorsMode ? 'فاتورة الأبواب' : 'طباعة خارجية');
@@ -444,6 +450,7 @@
 
         } catch (err) {
             console.error(err);
+            if (printWindow && !printWindow.closed) printWindow.close();
             alert('فشل في الطباعة - يرجى التحقق من الاتصال');
         }
     });

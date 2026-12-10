@@ -23,8 +23,10 @@
     }
 
     // 2. Inject Buttons into Dropdown Menu
-    $(document).on('shown.bs.dropdown', '.btn-group', function () {
-        const $menu = $(this).find('.dropdown-menu.dropdown-menu-left');
+    $(document).on('shown.bs.dropdown', '.btn-group, .dropdown', function () {
+        // Do not depend on dropdown-menu-left; the site may render menus with another alignment class.
+        const $menu = $(this).find('.dropdown-menu').first();
+        if (!$menu.length) return;
 
         if ($menu.find('.external-print').length) return; // Prevent duplicates
 
